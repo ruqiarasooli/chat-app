@@ -4,7 +4,8 @@ import mongoose from "mongoose";
 //import { generateText, gateway } from "ai";
 import { generateText } from "ai";
 import { google } from "@ai-sdk/google";
-
+import path from "path";
+import { fileURLToPath } from "url";
 // const result = await generateText({
 //   model: google("gemini-3.5-flash-lite"),
 //   prompt: "How to remove npm pkg? list only cmds.",
@@ -15,14 +16,15 @@ import { google } from "@ai-sdk/google";
 // console.log(result.content);
 // console.log(result.toolCalls);
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 const app = express();
 
-// configs
 app.set("view engine", "ejs");
-app.use(express.static("public"));
-app.use(express.urlencoded({
-    extended: true
-}));
+app.set("views", path.join(__dirname, "views"));
+app.use(express.static(path.join(__dirname, "public")));
+app.use(express.urlencoded({ extended: true }));
 
 // chatSchema
 const chatSchema = new mongoose.Schema({
