@@ -54,30 +54,7 @@ app.get("/", async (req, res)=>{
     const chats = await Chat.find();
     res.render("home", {chats});
 });
-/*
-app.post("/new", async (req, res) => {
-  console.log(req.body);
-  const prompt = req.body.prompt.trim();
 
-  const {text} = await generateText({
-    model: google("gemini-3.5-flash-lite"),
-
-    instructions: `You are a coding assistant.
-    Rules:
-    - Only answer programming and web development questions.
-    - Keep answers short (maximum 5 lines).
-    - Use code examples when helpful.
-    - If the question is not about coding, reply exactly:
-      "Sorry, I can only help with coding questions."`,
-
-    prompt: prompt,
-});
-
-  await Chat.insertOne({user_prompt: prompt, ai_response: text});
-
-  res.redirect("/");
-})
-*/
 
 
 
@@ -161,7 +138,7 @@ const selectedModel = allowedModels.includes(req.body.model)
 
 
 
-
+/*
 
 
 
@@ -175,3 +152,32 @@ mongoose.connect(process.env.MONGO_URI).then(()=>{
     console.log("connected to the database.");
     runApp();
 }).catch((e)=>console.error(`Error while connection to the database.\nError: ${e}`));
+
+
+*/
+
+
+
+// Cache the database connection for Vercel serverless functions
+const connectDB = async () => {
+  if (mongoose.connection.readyState >= 1) return;
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log("connected to the database.");
+  } catch (e) {
+    console.error(`Error while connecting to the database.\nError: ${e}`);
+  }
+};
+
+// Connect on startup
+await connectDB();
+
+// Only run app.listen() locally (Vercel handles the server automatically)
+if (process.env.NODE_ENV !== "production") {
+  app.listen(3000, () => {
+    console.log("Server is running at: http://localhost:3000");
+  });
+}
+
+// Export the Express app for Vercel
+export default app;
